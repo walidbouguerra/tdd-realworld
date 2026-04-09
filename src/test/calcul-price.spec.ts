@@ -61,4 +61,18 @@ describe("CalculatePriceUseCase", () => {
     //Then
     expect(totalPrice).toBe(30);
   });
+  
+  test("For one product with price reduction with minimum total price of 1", async () => {
+    //Given
+    const product = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(1).build();
+    const reduction = {
+      type: "FIXED_REDUCTION",
+      amount: 20
+    };
+    reductionGateway.reduction = reduction;
+    //When
+    const totalPrice = await calculatePrice.execute([product], 'code20');
+    //Then
+    expect(totalPrice).toBe(1);
+  });
 });
