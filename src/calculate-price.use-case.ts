@@ -10,7 +10,7 @@ export class CalculatePriceUseCase {
     if (code) {
       const reduction = await this.reductionGateway.getReductionByCode(code);
       if (reduction.type === "FIXED_REDUCTION") {
-        totalPrice -= reduction.amount
+        totalPrice = Math.max(totalPrice - reduction.amount, 1);
       }
     }
 
