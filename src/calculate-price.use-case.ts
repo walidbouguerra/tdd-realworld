@@ -5,6 +5,7 @@ import type { Reduction } from "./reduction.js";
 export class CalculatePriceUseCase {
   private readonly BLACK_FRIDAY_START = new Date("2025-11-28T00:00:00");
   private readonly BLACK_FRIDAY_END = new Date("2025-12-01T23:59:59");
+  private readonly REDUCTION_ORDER = ["BOGO", "FIXED_REDUCTION", "PERCENTAGE_REDUCTION", "BLACKFRIDAY"];
 
   constructor(private reductionGateway: ReductionGateway) {}
 
@@ -13,7 +14,7 @@ export class CalculatePriceUseCase {
 
     if (!codes) return totalPrice;
 
-    const reductions = await this.reductionGateway.getReductionByCode(codes);
+    const reductions = this.sortReductions(await this.reductionGateway.getReductionByCode(codes));
 
     reductions.forEach(reduction => {    
       if (!reduction.minOrderAmount || totalPrice >= reduction.minOrderAmount) {
@@ -74,4 +75,10 @@ export class CalculatePriceUseCase {
       return totalPrice;
     }
   }
+
+  private sortReductions(reductions: Reduction[]): Reduction[] {
+  return [...reductions].sort((a, b) => 
+    this.REDUCTION_ORDER.indexOf(a.type) - this.REDUCTION_ORDER.indexOf(b.type)
+  );
+}
 }
