@@ -105,7 +105,7 @@ describe("CalculatePriceUseCase", () => {
     expect(totalPrice).toBe(20);
   });
 
-    test("For one product with Black Friday", async () => {
+  test("For one product with on Black Friday", async () => {
     //Given
     const product = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(1).build();
     const reduction = {
@@ -116,5 +116,18 @@ describe("CalculatePriceUseCase", () => {
     const totalPrice = await calculatePrice.execute([product], 'BLACKFRIDAY', new Date("2025-11-28T10:00:00"));
     //Then
     expect(totalPrice).toBe(10);
+  });
+
+  test("For one product outside Black Friday period", async () => {
+    //Given
+    const product = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(1).build();
+    const reduction = {
+      type: "BLACKFRIDAY",
+    };
+    reductionGateway.reduction = reduction;
+    //When
+    const totalPrice = await calculatePrice.execute([product], 'BLACKFRIDAY', new Date("2025-12-28T10:00:00"));
+    //Then
+    expect(totalPrice).toBe(20);
   });
 });
