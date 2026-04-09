@@ -208,4 +208,14 @@ describe("CalculatePriceUseCase", () => {
     //Then
     expect(notificationService.finalPrice).toBe(20);
   });
+
+  test("For one product with Black Friday reduction minimum price is 1€", async () => {
+  //Given
+  const product = new ProductBuilder().setName("T-shirt").setPrice(1).setQuantity(1).build();
+  reductionGateway.reductions = [{ type: "BLACKFRIDAY" }];
+  //When
+  const totalPrice = await calculatePrice.execute([product], ['BLACKFRIDAY'], new Date("2025-11-28T10:00:00"));
+  //Then
+  expect(totalPrice).toBe(1);
+});
 });
