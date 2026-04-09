@@ -1,7 +1,7 @@
 import { Product } from "./product.js";
 
 export class CalculatePriceUseCase {
-  execute(product: Product): number {
-    return product.price;
+  execute(products: Product[]): number {
+    return products.reduce((totalPrice, product) => totalPrice + product.price, 0);
   }
 }

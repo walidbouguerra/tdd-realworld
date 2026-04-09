@@ -9,7 +9,7 @@ describe("CalculatePriceUseCase", () => {
     const  calculatePrice =  new CalculatePriceUseCase();
     const product = new ProductBuilder().setName("T-shirt").setPrice(20).build();
     //When
-    const totalPrice = calculatePrice.execute(product);
+    const totalPrice = calculatePrice.execute([product]);
     //Then
     expect(totalPrice).toBe(20);
   });
