@@ -180,7 +180,7 @@ describe("CalculatePriceUseCase", () => {
     expect(totalPrice).toBe(30);
   });
 
-    test("For one product reduction sould be applied in order", async () => {
+  test("For one product reduction sould be applied in order", async () => {
     //Given
     const product = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(3).build();
     const reduction1 = {
@@ -195,5 +195,14 @@ describe("CalculatePriceUseCase", () => {
     const totalPrice = await calculatePrice.execute([product], ['code10', 'BOGO']);
     //Then
     expect(totalPrice).toBe(30);
+  });
+
+  test("A notification is sent after price calculation", async () => {
+    //Given
+    const product = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(1).build();
+    //When
+    await calculatePrice.execute([product]);
+    //Then
+    expect(notificationService.finalPrice).toBe(20);
   });
 });
