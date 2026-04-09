@@ -5,29 +5,29 @@ import { StubReductionGateway } from "./stub-reduction.gateway.js";
 
 describe("CalculatePriceUseCase", () => {
 
-  let calculatePrice: CalculatePriceUseCase;
   let reductionGateway: StubReductionGateway;
+  let calculatePrice: CalculatePriceUseCase;
 
   beforeEach(() => {
-    calculatePrice = new CalculatePriceUseCase();
     reductionGateway = new StubReductionGateway();
+    calculatePrice = new CalculatePriceUseCase(reductionGateway);
   });
 
-  test("For one product", () => {
+  test("For one product", async () => {
     //Given
     const product = new ProductBuilder().setName("T-shirt").setPrice(20).build();
     //When
-    const totalPrice = calculatePrice.execute([product]);
+    const totalPrice = await calculatePrice.execute([product]);
     //Then
     expect(totalPrice).toBe(20);
   });
 
-  test("For two products", () => {
+  test("For two products", async () => {
     //Given
     const product1 = new ProductBuilder().setName("T-shirt").setPrice(20).build();
     const product2 = new ProductBuilder().setName("Pull").setPrice(40).build();
     //When
-    const totalPrice = calculatePrice.execute([
+    const totalPrice = await calculatePrice.execute([
       product1,
       product2
     ]);
@@ -35,12 +35,12 @@ describe("CalculatePriceUseCase", () => {
     expect(totalPrice).toBe(60);
   });
 
-  test("For two products with quantity", () => {
+  test("For two products with quantity", async () => {
     //Given
     const product1 = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(2).build();
     const product2 = new ProductBuilder().setName("Pull").setPrice(40).setQuantity(1).build();
     //When
-    const totalPrice = calculatePrice.execute([
+    const totalPrice = await calculatePrice.execute([
       product1,
       product2
     ]);
@@ -48,7 +48,7 @@ describe("CalculatePriceUseCase", () => {
     expect(totalPrice).toBe(80);
   });
 
-  test("For one product with price reduction", () => {
+  test("For one product with price reduction", async () => {
     //Given
     const product = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(2).build();
     const reduction = {
@@ -57,7 +57,7 @@ describe("CalculatePriceUseCase", () => {
     };
     reductionGateway.reduction = reduction;
     //When
-    const totalPrice = calculatePrice.execute([product], 'code10');
+    const totalPrice = await calculatePrice.execute([product], 'code10');
     //Then
     expect(totalPrice).toBe(30);
   });

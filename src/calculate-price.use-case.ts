@@ -1,7 +1,19 @@
 import { Product } from "./product.js";
+import type { ReductionGateway } from "./reduction.gateway.js";
 
 export class CalculatePriceUseCase {
-  execute(products: Product[]): number {
-    return products.reduce((totalPrice, product) => totalPrice + product.price * product.quantity, 0);
+  constructor(private reductionGateway: ReductionGateway){}
+
+  async execute(products: Product[], code?: string): Promise<number> {
+    let totalPrice = products.reduce((totalPrice, product) => totalPrice + product.price * product.quantity, 0);
+
+    if (code) {
+      const reduction = await this.reductionGateway.getReductionByCode(code);
+      if (reduction.type === "FIXED_REDUCTION") {
+        totalPrice -= reduction.amount
+      }
+    }
+
+    return totalPrice;
   }
 }
