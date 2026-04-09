@@ -89,4 +89,18 @@ describe("CalculatePriceUseCase", () => {
     //Then
     expect(totalPrice).toBe(10);
   });
+
+  test("For one product bought, one product offered", async () => {
+    //Given
+    const product = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(2).setType("TSHIRT").build();
+    const reduction = {
+      type: "ONE_BOUGHT_ONE_FREE",
+      productType: "TSHIRT"
+    };
+    reductionGateway.reduction = reduction;
+    //When
+    const totalPrice = await calculatePrice.execute([product], 'OBOF');
+    //Then
+    expect(totalPrice).toBe(20);
+  });
 });
