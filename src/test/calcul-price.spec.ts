@@ -175,7 +175,24 @@ describe("CalculatePriceUseCase", () => {
     };
     reductionGateway.reductions = [reduction1, reduction2];
     //When
-    const totalPrice = await calculatePrice.execute([product], ['BOGO', 'code20']);
+    const totalPrice = await calculatePrice.execute([product], ['BOGO', 'code10']);
+    //Then
+    expect(totalPrice).toBe(30);
+  });
+
+    test("For one product reduction sould be applied in order", async () => {
+    //Given
+    const product = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(3).build();
+    const reduction1 = {
+      type: "FIXED_REDUCTION",
+      amount: 10,
+    };
+    const reduction2 = {
+      type: "BOGO",
+    };
+    reductionGateway.reductions = [reduction1, reduction2];
+    //When
+    const totalPrice = await calculatePrice.execute([product], ['code10', 'BOGO']);
     //Then
     expect(totalPrice).toBe(30);
   });
