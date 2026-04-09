@@ -3,15 +3,18 @@ import { ProductBuilder } from "../product.js";
 import { CalculatePriceUseCase } from "../calculate-price.use-case.js";
 import { StubReductionGateway } from "./stub-reduction.gateway.js";
 import type { ProductsType } from "../reduction.js";
+import { SpyNotificationService } from "./spy-notification.service.js";
 
 describe("CalculatePriceUseCase", () => {
 
   let reductionGateway: StubReductionGateway;
   let calculatePrice: CalculatePriceUseCase;
+  let notificationService: SpyNotificationService;
 
   beforeEach(() => {
+    notificationService = new SpyNotificationService();
     reductionGateway = new StubReductionGateway();
-    calculatePrice = new CalculatePriceUseCase(reductionGateway);
+    calculatePrice = new CalculatePriceUseCase(reductionGateway, notificationService);
   });
 
   test("For one product", async () => {

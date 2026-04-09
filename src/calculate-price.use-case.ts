@@ -1,3 +1,4 @@
+import type { NotificationService } from "./notification.service.js";
 import { Product } from "./product.js";
 import type { ReductionGateway } from "./reduction.gateway.js";
 import type { Reduction } from "./reduction.js";
@@ -7,21 +8,24 @@ export class CalculatePriceUseCase {
   private readonly BLACK_FRIDAY_END = new Date("2025-12-01T23:59:59");
   private readonly REDUCTION_ORDER = ["BOGO", "FIXED_REDUCTION", "PERCENTAGE_REDUCTION", "BLACKFRIDAY"];
 
-  constructor(private reductionGateway: ReductionGateway) {}
+  constructor(
+    private reductionGateway: ReductionGateway, 
+    private notificationService: NotificationService
+  ) {}
 
   async execute(products: Product[], codes?: string[], orderDate?: Date): Promise<number> {
     let totalPrice = this.calculateTotal(products);
 
-    if (!codes) return totalPrice;
+    if (codes) {
+      const reductions = this.sortReductions(await this.reductionGateway.getReductionByCode(codes));  
+      reductions.forEach(reduction => {    
+        if (!reduction.minOrderAmount || totalPrice >= reduction.minOrderAmount) {
+          totalPrice = this.applyReduction(totalPrice, products, reduction, orderDate);
+        }
+      });
+    }
 
-    const reductions = this.sortReductions(await this.reductionGateway.getReductionByCode(codes));
-
-    reductions.forEach(reduction => {    
-      if (!reduction.minOrderAmount || totalPrice >= reduction.minOrderAmount) {
-        totalPrice = this.applyReduction(totalPrice, products, reduction, orderDate);
-      }
-    });
-
+    this.notificationService.notify(totalPrice);
     return totalPrice;
   }
 
