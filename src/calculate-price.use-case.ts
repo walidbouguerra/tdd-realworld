@@ -1,53 +1,70 @@
 import { Product } from "./product.js";
 import type { ReductionGateway } from "./reduction.gateway.js";
+import type { Reduction } from "./reduction.js";
 
 export class CalculatePriceUseCase {
   private readonly BLACK_FRIDAY_START = new Date("2025-11-28T00:00:00");
   private readonly BLACK_FRIDAY_END = new Date("2025-12-01T23:59:59");
-  constructor(private reductionGateway: ReductionGateway){}
+
+  constructor(private reductionGateway: ReductionGateway) {}
 
   async execute(products: Product[], code?: string, orderDate?: Date): Promise<number> {
-    let totalPrice = products.reduce((totalPrice, product) => totalPrice + product.price * product.quantity, 0);
+    let totalPrice = this.calculateTotal(products);
 
     if (code) {
       const reduction = await this.reductionGateway.getReductionByCode(code);
-
-      switch (reduction.type) {
-        case "BOGO":
-          totalPrice = products.reduce((totalPrice, product) => {
-            if (reduction.productsType?.includes(product.type)) {
-              return totalPrice + product.price * Math.ceil(product.quantity / 2);
-            } else {
-              return totalPrice + product.price * product.quantity;
-            }
-          }, 0)
-          break;
-
-        case "FIXED_REDUCTION":
-          totalPrice = Math.max(totalPrice - (reduction.amount ?? 0), 1);
-          break;
-
-        case "PERCENTAGE_REDUCTION":
-          totalPrice = products.reduce((totalPrice, product) => {
-            if (!reduction.productsType || reduction.productsType.includes(product.type)) {
-              return totalPrice + product.price * product.quantity * (1 - (reduction.amount ?? 0) / 100);
-            } else {
-              return totalPrice + product.price * product.quantity;
-            }
-          }, 0);
-          break;
-
-        case "BLACKFRIDAY":
-          if (orderDate && orderDate >= this.BLACK_FRIDAY_START && orderDate <= this.BLACK_FRIDAY_END) {
-            totalPrice *= 0.5;
-          }
-          break;
-
-        default:
-          break;
-      }
+      totalPrice = this.applyReduction(totalPrice, products, reduction, orderDate);
     }
 
     return totalPrice;
+  }
+
+  private calculateTotal(products: Product[]): number {
+    return products.reduce((total, p) => total + p.price * p.quantity, 0);
+  }
+
+  private applyReduction(totalPrice: number, products: Product[], reduction: Reduction, orderDate?: Date): number {
+    switch (reduction.type) {
+      case "BOGO":
+        return this.applyBogo(products, reduction);
+      case "FIXED_REDUCTION":
+        return this.applyFixed(products, reduction);
+      case "PERCENTAGE_REDUCTION":
+        return this.applyPercentage(products, reduction);
+      case "BLACKFRIDAY":
+        return this.applyBlackFriday(totalPrice, orderDate);
+      default:
+        return totalPrice;
+    }
+  }
+
+  private applyBogo(products: Product[], reduction: Reduction): number {
+    return products.reduce((total, p) => {
+      const qty = reduction.productsType?.includes(p.type) ? Math.ceil(p.quantity / 2) : p.quantity;
+      return total + p.price * qty;
+    }, 0);
+  }
+
+  private applyFixed(products: Product[], reduction: Reduction): number {
+    return Math.max(this.calculateTotal(products) - (reduction.amount ?? 0), 1);
+  }
+
+  private applyPercentage(products: Product[], reduction: Reduction): number {
+    return products.reduce((total, p) => {
+      const price = p.price * p.quantity;
+      if (!reduction.productsType || reduction.productsType.includes(p.type)) {
+        return total + price * (1 - (reduction.amount ?? 0) / 100);
+      } else {
+        return total + price;
+      }
+    }, 0);
+  }
+
+  private applyBlackFriday(totalPrice: number, orderDate?: Date): number {
+    if (orderDate && orderDate >= this.BLACK_FRIDAY_START && orderDate <= this.BLACK_FRIDAY_END) {
+      return totalPrice * 0.5;
+    } else {
+      return totalPrice;
+    }
   }
 }
