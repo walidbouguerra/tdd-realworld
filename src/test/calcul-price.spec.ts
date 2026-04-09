@@ -131,7 +131,7 @@ describe("CalculatePriceUseCase", () => {
     expect(totalPrice).toBe(20);
   });
 
-   test("For one product with percentage reduction applied only on specific product type", async () => {
+  test("For two products with percentage reduction applied only on specific product type", async () => {
     //Given
     const product1 = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(2).setType("TSHIRT").build();
     const product2 = new ProductBuilder().setName("Pull").setPrice(40).setQuantity(1).setType("PULL").build();
@@ -145,5 +145,21 @@ describe("CalculatePriceUseCase", () => {
     const totalPrice = await calculatePrice.execute([product1, product2], 'code50');
     //Then
     expect(totalPrice).toBe(60);
+  });
+
+  test("For two products with fixed reduction not applied when order is below minimum amount", async () => {
+    //Given
+    const product1 = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(2).setType("TSHIRT").build();
+    const product2 = new ProductBuilder().setName("Pull").setPrice(40).setQuantity(1).setType("PULL").build();
+    const reduction = {
+      type: "FIXED_REDUCTION",
+      amount: 20,
+      minOrderAmount: 100
+    };
+    reductionGateway.reduction = reduction;
+    //When
+    const totalPrice = await calculatePrice.execute([product1, product2], 'code20');
+    //Then
+    expect(totalPrice).toBe(80);
   });
 });
