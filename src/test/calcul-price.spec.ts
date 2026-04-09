@@ -56,9 +56,9 @@ describe("CalculatePriceUseCase", () => {
       type: "FIXED_REDUCTION",
       amount: 10
     };
-    reductionGateway.reduction = reduction;
+    reductionGateway.reductions = [reduction];
     //When
-    const totalPrice = await calculatePrice.execute([product], 'code10');
+    const totalPrice = await calculatePrice.execute([product], ['code10']);
     //Then
     expect(totalPrice).toBe(30);
   });
@@ -70,9 +70,9 @@ describe("CalculatePriceUseCase", () => {
       type: "FIXED_REDUCTION",
       amount: 20
     };
-    reductionGateway.reduction = reduction;
+    reductionGateway.reductions = [reduction];
     //When
-    const totalPrice = await calculatePrice.execute([product], 'code20');
+    const totalPrice = await calculatePrice.execute([product], ['code20']);
     //Then
     expect(totalPrice).toBe(1);
   });
@@ -84,9 +84,9 @@ describe("CalculatePriceUseCase", () => {
       type: "PERCENTAGE_REDUCTION",
       amount: 50
     };
-    reductionGateway.reduction = reduction;
+    reductionGateway.reductions = [reduction];
     //When
-    const totalPrice = await calculatePrice.execute([product], 'code50');
+    const totalPrice = await calculatePrice.execute([product], ['code50']);
     //Then
     expect(totalPrice).toBe(10);
   });
@@ -98,9 +98,9 @@ describe("CalculatePriceUseCase", () => {
       type: "BOGO",
       productsType: ["TSHIRT"] as ProductsType[]
     };
-    reductionGateway.reduction = reduction;
+    reductionGateway.reductions = [reduction];
     //When
-    const totalPrice = await calculatePrice.execute([product], 'BOGO');
+    const totalPrice = await calculatePrice.execute([product], ['BOGO']);
     //Then
     expect(totalPrice).toBe(20);
   });
@@ -111,9 +111,9 @@ describe("CalculatePriceUseCase", () => {
     const reduction = {
       type: "BLACKFRIDAY",
     };
-    reductionGateway.reduction = reduction;
+    reductionGateway.reductions = [reduction];
     //When
-    const totalPrice = await calculatePrice.execute([product], 'BLACKFRIDAY', new Date("2025-11-28T10:00:00"));
+    const totalPrice = await calculatePrice.execute([product], ['BLACKFRIDAY'], new Date("2025-11-28T10:00:00"));
     //Then
     expect(totalPrice).toBe(10);
   });
@@ -124,9 +124,9 @@ describe("CalculatePriceUseCase", () => {
     const reduction = {
       type: "BLACKFRIDAY",
     };
-    reductionGateway.reduction = reduction;
+    reductionGateway.reductions = [reduction];
     //When
-    const totalPrice = await calculatePrice.execute([product], 'BLACKFRIDAY', new Date("2025-12-28T10:00:00"));
+    const totalPrice = await calculatePrice.execute([product], ['BLACKFRIDAY'], new Date("2025-12-28T10:00:00"));
     //Then
     expect(totalPrice).toBe(20);
   });
@@ -140,9 +140,9 @@ describe("CalculatePriceUseCase", () => {
       amount: 50,
       productsType: ["PULL"] as ProductsType[]
     };
-    reductionGateway.reduction = reduction;
+    reductionGateway.reductions = [reduction];
     //When
-    const totalPrice = await calculatePrice.execute([product1, product2], 'code50');
+    const totalPrice = await calculatePrice.execute([product1, product2], ['code50']);
     //Then
     expect(totalPrice).toBe(60);
   });
@@ -156,9 +156,9 @@ describe("CalculatePriceUseCase", () => {
       amount: 20,
       minOrderAmount: 100
     };
-    reductionGateway.reduction = reduction;
+    reductionGateway.reductions = [reduction];
     //When
-    const totalPrice = await calculatePrice.execute([product1, product2], 'code20');
+    const totalPrice = await calculatePrice.execute([product1, product2], ['code20']);
     //Then
     expect(totalPrice).toBe(80);
   });
@@ -173,7 +173,7 @@ describe("CalculatePriceUseCase", () => {
       type: "FIXED_REDUCTION",
       amount: 10,
     };
-    reductionGateway.reduction = [reduction1, reduction2];
+    reductionGateway.reductions = [reduction1, reduction2];
     //When
     const totalPrice = await calculatePrice.execute([product], ['BOGO', 'code20']);
     //Then

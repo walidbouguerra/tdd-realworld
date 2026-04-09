@@ -8,17 +8,19 @@ export class CalculatePriceUseCase {
 
   constructor(private reductionGateway: ReductionGateway) {}
 
-  async execute(products: Product[], code?: string, orderDate?: Date): Promise<number> {
+  async execute(products: Product[], codes?: string[], orderDate?: Date): Promise<number> {
     let totalPrice = this.calculateTotal(products);
 
-    if (!code) return totalPrice;
+    if (!codes) return totalPrice;
 
-    const reduction = await this.reductionGateway.getReductionByCode(code);
+    const reductions = await this.reductionGateway.getReductionByCode(codes);
 
-    if (!reduction.minOrderAmount || totalPrice >= reduction.minOrderAmount) {
-      totalPrice = this.applyReduction(totalPrice, products, reduction, orderDate);
-    }
-  
+    reductions.forEach(reduction => {    
+      if (!reduction.minOrderAmount || totalPrice >= reduction.minOrderAmount) {
+        totalPrice = this.applyReduction(totalPrice, products, reduction, orderDate);
+      }
+    });
+
     return totalPrice;
   }
 
@@ -31,7 +33,7 @@ export class CalculatePriceUseCase {
       case "BOGO":
         return this.applyBogo(products, reduction);
       case "FIXED_REDUCTION":
-        return this.applyFixed(products, reduction);
+        return this.applyFixed(totalPrice, reduction);
       case "PERCENTAGE_REDUCTION":
         return this.applyPercentage(products, reduction);
       case "BLACKFRIDAY":
@@ -43,13 +45,15 @@ export class CalculatePriceUseCase {
 
   private applyBogo(products: Product[], reduction: Reduction): number {
     return products.reduce((total, p) => {
-      const qty = reduction.productsType?.includes(p.type) ? Math.ceil(p.quantity / 2) : p.quantity;
+      const qty = !reduction.productsType || reduction.productsType.includes(p.type) 
+        ? Math.ceil(p.quantity / 2) 
+        : p.quantity;
       return total + p.price * qty;
     }, 0);
   }
 
-  private applyFixed(products: Product[], reduction: Reduction): number {
-    return Math.max(this.calculateTotal(products) - (reduction.amount ?? 0), 1);
+  private applyFixed(totalPrice: number, reduction: Reduction): number {
+    return Math.max(totalPrice - (reduction.amount ?? 0), 1);
   }
 
   private applyPercentage(products: Product[], reduction: Reduction): number {
