@@ -162,4 +162,21 @@ describe("CalculatePriceUseCase", () => {
     //Then
     expect(totalPrice).toBe(80);
   });
+
+  test("For one product with quantity 4 with two promo codes applied", async () => {
+    //Given
+    const product = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(4).build();
+    const reduction1 = {
+      type: "BOGO",
+    };
+    const reduction2 = {
+      type: "FIXED_REDUCTION",
+      amount: 10,
+    };
+    reductionGateway.reduction = [reduction1, reduction2];
+    //When
+    const totalPrice = await calculatePrice.execute([product], ['BOGO', 'code20']);
+    //Then
+    expect(totalPrice).toBe(30);
+  });
 });
