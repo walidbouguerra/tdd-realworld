@@ -2,6 +2,8 @@ import { Product } from "./product.js";
 import type { ReductionGateway } from "./reduction.gateway.js";
 
 export class CalculatePriceUseCase {
+  private readonly BLACK_FRIDAY_START = new Date("2025-11-28T00:00:00");
+  private readonly BLACK_FRIDAY_END = new Date("2025-12-01T23:59:59");
   constructor(private reductionGateway: ReductionGateway){}
 
   async execute(products: Product[], code?: string, orderDate?: Date): Promise<number> {
@@ -25,17 +27,15 @@ export class CalculatePriceUseCase {
           totalPrice = Math.max(totalPrice - (reduction.amount ?? 0), 1);
           break;
 
-      case "PERCENTAGE_REDUCTION":
-        totalPrice *= (1 - (reduction.amount ?? 0) / 100);
-        break;
+        case "PERCENTAGE_REDUCTION":
+          totalPrice *= (1 - (reduction.amount ?? 0) / 100);
+          break;
 
-      case "BLACKFRIDAY":
-        const startDate = new Date("2025-11-28T00:00:00");
-        const endDate = new Date("2025-12-01T23:59:59");
-        if (orderDate && orderDate >= startDate && orderDate <= endDate) {
-          totalPrice *= 0.5;
-        }
-        break;
+        case "BLACKFRIDAY":
+          if (orderDate && orderDate >= this.BLACK_FRIDAY_START && orderDate <= this.BLACK_FRIDAY_END) {
+            totalPrice *= 0.5;
+          }
+          break;
 
         default:
           break;
