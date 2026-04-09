@@ -12,6 +12,10 @@ export class CalculatePriceUseCase {
       if (reduction.type === "FIXED_REDUCTION") {
         totalPrice = Math.max(totalPrice - reduction.amount, 1);
       }
+
+      if (reduction.type === "PERCENTAGE_REDUCTION") {
+        totalPrice *= (1 - reduction.amount / 100);
+      }
     }
 
     return totalPrice;
