@@ -2,6 +2,7 @@ import { test, describe, expect, beforeEach } from "vitest";
 import { ProductBuilder } from "../product.js";
 import { CalculatePriceUseCase } from "../calculate-price.use-case.js";
 import { StubReductionGateway } from "./stub-reduction.gateway.js";
+import type { ProductsType } from "../reduction.js";
 
 describe("CalculatePriceUseCase", () => {
 
@@ -94,12 +95,12 @@ describe("CalculatePriceUseCase", () => {
     //Given
     const product = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(2).setType("TSHIRT").build();
     const reduction = {
-      type: "ONE_BOUGHT_ONE_FREE",
-      productType: "TSHIRT"
+      type: "BOGO",
+      productsType: ["TSHIRT"] as ProductsType[]
     };
     reductionGateway.reduction = reduction;
     //When
-    const totalPrice = await calculatePrice.execute([product], 'OBOF');
+    const totalPrice = await calculatePrice.execute([product], 'BOGO');
     //Then
     expect(totalPrice).toBe(20);
   });
