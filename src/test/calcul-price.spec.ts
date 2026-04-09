@@ -13,4 +13,18 @@ describe("CalculatePriceUseCase", () => {
     //Then
     expect(totalPrice).toBe(20);
   });
+
+  test("For two products", () => {
+    //Given
+    const  calculatePrice =  new CalculatePriceUseCase();
+    const product1 = new ProductBuilder().setName("T-shirt").setPrice(20).build();
+    const product2 = new ProductBuilder().setName("Pull").setPrice(40).build();
+    //When
+    const totalPrice = calculatePrice.execute([
+      product1,
+      product2
+    ]);
+    //Then
+    expect(totalPrice).toBe(60);
+  });
 });
