@@ -75,4 +75,18 @@ describe("CalculatePriceUseCase", () => {
     //Then
     expect(totalPrice).toBe(1);
   });
+
+  test("For one product with percentage reduction", async () => {
+    //Given
+    const product = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(1).build();
+    const reduction = {
+      type: "PERCENTAGE_REDUCTION",
+      amount: 50
+    };
+    reductionGateway.reduction = reduction;
+    //When
+    const totalPrice = await calculatePrice.execute([product], 'code50');
+    //Then
+    expect(totalPrice).toBe(10);
+  });
 });
