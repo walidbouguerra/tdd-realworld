@@ -28,7 +28,13 @@ export class CalculatePriceUseCase {
           break;
 
         case "PERCENTAGE_REDUCTION":
-          totalPrice *= (1 - (reduction.amount ?? 0) / 100);
+          totalPrice = products.reduce((totalPrice, product) => {
+            if (!reduction.productsType || reduction.productsType.includes(product.type)) {
+              return totalPrice + product.price * product.quantity * (1 - (reduction.amount ?? 0) / 100);
+            } else {
+              return totalPrice + product.price * product.quantity;
+            }
+          }, 0);
           break;
 
         case "BLACKFRIDAY":
