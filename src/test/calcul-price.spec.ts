@@ -130,4 +130,20 @@ describe("CalculatePriceUseCase", () => {
     //Then
     expect(totalPrice).toBe(20);
   });
+
+   test("For one product with percentage reduction applied only on specific product type", async () => {
+    //Given
+    const product1 = new ProductBuilder().setName("T-shirt").setPrice(20).setQuantity(2).setType("TSHIRT").build();
+    const product2 = new ProductBuilder().setName("Pull").setPrice(40).setQuantity(1).setType("PULL").build();
+    const reduction = {
+      type: "PERCENTAGE_REDUCTION",
+      amount: 50,
+      productsType: ["PULL"] as ProductsType[]
+    };
+    reductionGateway.reduction = reduction;
+    //When
+    const totalPrice = await calculatePrice.execute([product1, product2], 'code50');
+    //Then
+    expect(totalPrice).toBe(60);
+  });
 });
