@@ -74,7 +74,7 @@ export class CalculatePriceUseCase {
 
   private applyBlackFriday(totalPrice: number, orderDate?: Date): number {
     if (orderDate && orderDate >= this.BLACK_FRIDAY_START && orderDate <= this.BLACK_FRIDAY_END) {
-      return totalPrice * 0.5;
+      return Math.max(totalPrice * 0.5, 1);
     } else {
       return totalPrice;
     }
