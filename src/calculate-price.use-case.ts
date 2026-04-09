@@ -11,11 +11,14 @@ export class CalculatePriceUseCase {
   async execute(products: Product[], code?: string, orderDate?: Date): Promise<number> {
     let totalPrice = this.calculateTotal(products);
 
-    if (code) {
-      const reduction = await this.reductionGateway.getReductionByCode(code);
+    if (!code) return totalPrice;
+
+    const reduction = await this.reductionGateway.getReductionByCode(code);
+
+    if (!reduction.minOrderAmount || totalPrice >= reduction.minOrderAmount) {
       totalPrice = this.applyReduction(totalPrice, products, reduction, orderDate);
     }
-
+  
     return totalPrice;
   }
 
